@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — TalentEdge{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Onboarding Checklist</h1>
+            <p class="page-subtitle">Welcome, {{ employee.name }}! Track your onboarding progress below.</p>
+        </div>
+        <div class="header-actions">
+            {% if not has_feedback %}
+                <a href="{{ url_for('feedback') }}" class="btn-secondary">Submit Feedback</a>
+            {% else %}
+                <span class="badge-done">✓ Feedback Submitted</span>
+            {% endif %}
+            <a href="{{ url_for('resources') }}" class="btn-primary">View Resources →</a>
+        </div>
+    </div>
+
+    <!-- Employee Profile Card -->
+    <div class="profile-card" style="background: white; padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: 24px; display: flex; align-items: center; gap: 20px;">
+        <div class="avatar-lg" style="width: 64px; height: 64px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">{{ employee.name[0] }}</div>
+        <div>
+            <h2 style="margin: 0 0 4px 0;">{{ employee.name }}</h2>
+            <div style="color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">Employee ID: EMP{{ "%03d" % employee.employee_id }}</div>
+            <div style="margin-top: 8px; font-size: 0.9rem;">
+                <strong>Tasks Completed:</strong> {{ completed }}/{{ total }} &nbsp;|&nbsp; 
+                <strong>Progress:</strong> {{ percent }}%
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Overview Cards -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-num" id="stat-completed">{{ completed }}</div>
+            <div class="stat-label">Tasks Completed</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" id="stat-remaining">{{ total - completed }}</div>
+            <div class="stat-label">Tasks Remaining</div>
+        </div>
+        <div class="stat-card accent">
+            <div class="stat-num" id="stat-percent">{{ percent }}%</div>
+            <div class="stat-label">Overall Progress</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ employee.department or '—' }}</div>
+            <div class="stat-label">Department</div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-section">
+        <div class="progress-bar-track">
+            <div
+                class="progress-bar-fill"
+                id="main-progress-bar"
+                style="width: {{ percent }}%"
+            ></div>
+        </div>
+        <span class="progress-label" id="progress-label">{{ completed }} of {{ total }} tasks complete</span>
+    </div>
+
+    <!-- HR Feedback Inbox -->
+    {% if hr_messages %}
+    <div class="section-header" style="margin-top: 2rem;">
+        <h2 class="section-title">Inbox (HR Messages)</h2>
+    </div>
+    <div class="task-group">
+        {% for msg in hr_messages %}
+        <div class="task-card no-hover" style="border-left: 4px solid var(--primary);">
+            <div class="task-info">
+                <div class="task-title">Message from HR</div>
+                <div class="task-desc" style="white-space: pre-wrap;">{{ msg.message }}</div>
+                <div class="task-date">Received on {{ msg.date[:16] }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Task Checklist -->
+    <div class="section-header" style="margin-top: 2rem;">
+        <h2 class="section-title">Your Tasks</h2>
+        <p class="section-hint">Click a task to mark it as complete</p>
+    </div>
+
+    <!-- Group tasks by category -->
+    {% set categories = tasks | map(attribute='category') | unique | list %}
+    {% for category in categories %}
+        <div class="task-group">
+            <div class="task-group-label">{{ category }}</div>
+            {% for task in tasks if task.category == category %}
+                <div
+                    class="task-card {% if task.completed %}task-done{% endif %}"
+                    id="task-{{ task.id }}"
+                    onclick="toggleTask({{ task.id }}, this)"
+                >
+                    <div class="task-checkbox">
+                        <span class="checkbox-icon">{% if task.completed %}✓{% endif %}</span>
+                    </div>
+                    <div class="task-info">
+                        <div class="task-title">{{ task.title }}</div>
+                        <div class="task-desc">{{ task.description }}</div>
+                        {% if task.completed_at %}
+                            <div class="task-date">Completed {{ task.completed_at[:10] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="task-status">
+                        {% if task.completed %}
+                            <span class="status-badge done">Done</span>
+                        {% else %}
+                            <span class="status-badge pending">Pending</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+
+    <!-- Completion Message -->
+    {% if percent == 100 %}
+        <div class="completion-banner">
+            <span class="completion-icon">🎉</span>
+            <div>
+                <strong>Congratulations! You've completed all onboarding tasks!</strong>
+                <p>You're all set. Don't forget to submit your feedback if you haven't already.</p>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Pass task count to JS for progress calculations
+const TOTAL_TASKS = {{ total }};
+</script>
+{% endblock %}

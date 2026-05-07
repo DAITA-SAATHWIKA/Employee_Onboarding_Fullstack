@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Submit Feedback — TalentEdge{% endblock %}
+
+{% block content %}
+<div class="page-container narrow">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Onboarding Feedback</h1>
+            <p class="page-subtitle">Help us improve the onboarding experience for future employees.</p>
+        </div>
+        <a href="{{ url_for('employee_dashboard') }}" class="btn-secondary">← Back</a>
+    </div>
+
+    {% if existing %}
+        <!-- Already submitted: show their response -->
+        <div class="feedback-submitted">
+            <div class="submitted-icon">✓</div>
+            <h2>Feedback Submitted</h2>
+            <p>Thank you! You submitted your feedback on {{ existing.date[:10] }}.</p>
+            <div class="submitted-summary">
+                <div class="submitted-rating">
+                    {% for i in range(1, 6) %}
+                        <span class="star {% if i <= existing.rating %}filled{% endif %}">★</span>
+                    {% endfor %}
+                    <span class="rating-num">{{ existing.rating }}/5</span>
+                </div>
+                {% if existing.comments %}
+                    <blockquote class="submitted-comment">"{{ existing.comments }}"</blockquote>
+                {% endif %}
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Feedback form -->
+        <div class="form-card">
+            <form method="POST" action="{{ url_for('feedback') }}" id="feedback-form">
+
+                <!-- Employee Name (read-only) -->
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" value="{{ employee.name }}" disabled class="input-disabled">
+                </div>
+
+                <!-- Star Rating -->
+                <div class="form-group">
+                    <label>Overall Rating <span class="required">*</span></label>
+                    <div class="star-rating" id="star-rating">
+                        {% for i in range(1, 6) %}
+                            <label class="star-label" for="star-{{ i }}">
+                                <input
+                                    type="radio"
+                                    name="rating"
+                                    id="star-{{ i }}"
+                                    value="{{ i }}"
+                                    required
+                                    class="star-input"
+                                >
+                                <span class="star-display">★</span>
+                            </label>
+                        {% endfor %}
+                        <span class="rating-text" id="rating-text">Select a rating</span>
+                    </div>
+                </div>
+
+                <!-- Onboarding Clarity -->
+                <div class="form-group" style="margin-top: 24px;">
+                    <label>Was the onboarding process clear? <span class="required">*</span></label>
+                    <div style="display: flex; gap: 16px; margin-top: 8px;">
+                        <label><input type="radio" name="onboarding_clarity" value="Yes" required> Yes</label>
+                        <label><input type="radio" name="onboarding_clarity" value="Partially"> Partially</label>
+                        <label><input type="radio" name="onboarding_clarity" value="No"> No</label>
+                    </div>
+                </div>
+
+                <!-- Resources Helpful -->
+                <div class="form-group" style="margin-top: 24px;">
+                    <label>Were the provided resources helpful? <span class="required">*</span></label>
+                    <div style="display: flex; gap: 16px; margin-top: 8px;">
+                        <label><input type="radio" name="resources_helpful" value="Yes" required> Yes</label>
+                        <label><input type="radio" name="resources_helpful" value="Somewhat"> Somewhat</label>
+                        <label><input type="radio" name="resources_helpful" value="No"> No</label>
+                    </div>
+                </div>
+
+                <!-- Difficulties -->
+                <div class="form-group" style="margin-top: 24px;">
+                    <label for="difficulties">Did you face any difficulties during onboarding?</label>
+                    <input type="text" id="difficulties" name="difficulties" class="form-control" placeholder="E.g. Setting up VPN, finding documents">
+                </div>
+
+                <!-- Suggestions -->
+                <div class="form-group" style="margin-top: 24px;">
+                    <label for="suggestions">Suggestions for improving the onboarding process <span class="required">*</span></label>
+                    <textarea
+                        id="suggestions"
+                        name="suggestions"
+                        rows="5"
+                        class="form-control"
+                        placeholder="What worked well, and what could be improved?"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('employee_dashboard') }}" class="btn-secondary">Cancel</a>
+                    <button type="submit" class="btn-primary">Submit Feedback →</button>
+                </div>
+
+            </form>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

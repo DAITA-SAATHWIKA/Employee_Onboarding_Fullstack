@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Manage Tasks - TalentEdge{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Manage Onboarding Tasks</h1>
+            <p class="page-subtitle">Add, edit, or remove tasks from the onboarding checklist.</p>
+        </div>
+        <div class="header-actions">
+            <button onclick="openModal('addTaskModal')" class="btn-primary">+ Add Task</button>
+            <a href="{{ url_for('hr_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Tasks Table -->
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.order_num }}</td>
+                        <td><strong>{{ task.title }}</strong></td>
+                        <td>{{ task.category }}</td>
+                        <td><span style="color: var(--text-sub); font-size: 0.8rem;">{{ task.description[:60] }}{% if task.description|length > 60 %}...{% endif %}</span></td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                                <button class="btn-table" onclick="openEditModal({{ task.id }}, '{{ task.title | escape }}', '{{ task.description | escape }}', '{{ task.category | escape }}', {{ task.order_num }})">Edit</button>
+                                <form action="{{ url_for('hr_delete_task', task_id=task.id) }}" method="POST" onsubmit="return confirm('Delete this task? Employee progress for this task will also be deleted.');" style="display:inline;">
+                                    <button type="submit" class="btn-table btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not tasks %}
+        <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <p>No tasks found. Add a task to get started.</p>
+        </div>
+    {% endif %}
+
+    <!-- Add Task Modal -->
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Task</h2>
+                <button class="close-btn" onclick="closeModal('addTaskModal')">&times;</button>
+            </div>
+            <form action="{{ url_for('hr_add_task') }}" method="POST">
+                <div class="form-group">
+                    <label>Task Title</label>
+                    <input type="text" name="title" required class="form-control" placeholder="e.g. Set up email signature">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="3" class="form-control" placeholder="Detailed instructions..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category" required class="form-control" placeholder="e.g. IT, HR, General">
+                </div>
+                <div class="form-group">
+                    <label>Order Number</label>
+                    <input type="number" name="order_num" value="0" class="form-control">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('addTaskModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Task</h2>
+                <button class="close-btn" onclick="closeModal('editTaskModal')">&times;</button>
+            </div>
+            <form action="{{ url_for('hr_edit_task') }}" method="POST">
+                <input type="hidden" name="task_id" id="edit_task_id">
+                <div class="form-group">
+                    <label>Task Title</label>
+                    <input type="text" name="title" id="edit_title" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" id="edit_description" rows="3" class="form-control"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category" id="edit_category" required class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Order Number</label>
+                    <input type="number" name="order_num" id="edit_order_num" class="form-control">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('editTaskModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openEditModal(id, title, desc, cat, order) {
+    document.getElementById('edit_task_id').value = id;
+    document.getElementById('edit_title').value = title;
+    document.getElementById('edit_description').value = desc;
+    document.getElementById('edit_category').value = cat;
+    document.getElementById('edit_order_num').value = order;
+    openModal('editTaskModal');
+}
+</script>
+{% endblock %}

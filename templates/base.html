@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TalentEdge{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" data-static-css href="{{ url_for('static', filename='css/style.css') }}?v=1">
+    <script>
+        if (window.location.protocol === "file:") {
+            const cssLink = document.querySelector("link[data-static-css]");
+            if (cssLink) {
+                cssLink.href = "../static/css/style.css";
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" class="flash-close">✕</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="app-layout">
+        {% block nav %}
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">◈</span>
+                <span class="brand-name">TalentEdge</span>
+            </div>
+            <div class="sidebar-links">
+                <div class="nav-section-title">Menu</div>
+                {% if session.get('role') == 'employee' %}
+                    <a href="{{ url_for('employee_dashboard') }}" class="sidebar-link {% if request.endpoint == 'employee_dashboard' %}active{% endif %}">
+                        <span class="link-icon">📊</span> Dashboard
+                    </a>
+                    <a href="{{ url_for('resources') }}" class="sidebar-link {% if request.endpoint == 'resources' %}active{% endif %}">
+                        <span class="link-icon">📚</span> Resources
+                    </a>
+                    <a href="{{ url_for('feedback') }}" class="sidebar-link {% if request.endpoint == 'feedback' %}active{% endif %}">
+                        <span class="link-icon">⭐</span> Feedback
+                    </a>
+                {% elif session.get('role') == 'hr' %}
+                    <a href="{{ url_for('hr_dashboard') }}" class="sidebar-link {% if request.endpoint == 'hr_dashboard' %}active{% endif %}">
+                        <span class="link-icon">📈</span> Overview
+                    </a>
+                    <a href="{{ url_for('hr_tasks') }}" class="sidebar-link {% if request.endpoint == 'hr_tasks' %}active{% endif %}">
+                        <span class="link-icon">📋</span> Tasks
+                    </a>
+                    <a href="{{ url_for('resources') }}" class="sidebar-link {% if request.endpoint == 'resources' %}active{% endif %}">
+                        <span class="link-icon">🗂️</span> Resources
+                    </a>
+                    <a href="{{ url_for('hr_feedback') }}" class="sidebar-link {% if request.endpoint == 'hr_feedback' %}active{% endif %}">
+                        <span class="link-icon">💬</span> Feedback
+                    </a>
+                {% endif %}
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">{% if session.get('user_name') %}{{ session.get('user_name')[0] }}{% else %}U{% endif %}</div>
+                    <div class="user-info">
+                        <div class="user-name">{{ session.get('user_name', '') }}</div>
+                        <div class="user-role">{{ session.get('role', '').upper() }}</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-logout-sidebar">Sign Out →</a>
+            </div>
+        </aside>
+        {% endblock %}
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        if (window.location.protocol === "file:") {
+            const script = document.createElement("script");
+            script.src = "../static/js/main.js";
+            document.body.appendChild(script);
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

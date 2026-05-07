@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}All Feedback — TalentEdge{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Employee Feedback</h1>
+            <p class="page-subtitle">Submitted onboarding feedback from all employees.</p>
+        </div>
+        <a href="{{ url_for('hr_dashboard') }}" class="btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-num">{{ all_feedback | length }}</div>
+            <div class="stat-label">Total Responses</div>
+        </div>
+        <div class="stat-card accent">
+            <div class="stat-num">{{ avg_rating }}</div>
+            <div class="stat-label">Average Rating</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">
+                {{ all_feedback | selectattr('rating', 'ge', 4) | list | length }}
+            </div>
+            <div class="stat-label">Positive (4–5 stars)</div>
+        </div>
+    </div>
+
+    <!-- Feedback Cards -->
+    <div class="feedback-list">
+        {% for fb in all_feedback %}
+            <div class="feedback-card" style="margin-bottom: 24px;">
+                <div class="feedback-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px;">
+                    <div class="feedback-employee">
+                        <div class="avatar">{{ fb.employee_name[0] }}</div>
+                        <div>
+                            <div class="feedback-name">{{ fb.employee_name }} <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted); margin-left: 8px;">EMP{{ "%03d" % fb.employee_id }}</span></div>
+                            <div class="feedback-dept">{{ fb.department or 'N/A' }}</div>
+                        </div>
+                    </div>
+                    <div class="feedback-right" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                        <span class="feedback-date">{{ fb.date[:16] }}</span>
+                        <div class="star-display-row">
+                            {% for i in range(1, 6) %}
+                                <span class="star {% if i <= fb.rating %}filled{% endif %}">★</span>
+                            {% endfor %}
+                            <span class="rating-num">{{ fb.rating }}/5</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="feedback-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">Onboarding Clarity</div>
+                        <div style="font-weight: 500;">
+                            {% if fb.onboarding_clarity == 'Yes' %}<span style="color: var(--success);">✓ Yes</span>
+                            {% elif fb.onboarding_clarity == 'No' %}<span style="color: var(--danger);">✗ No</span>
+                            {% elif fb.onboarding_clarity == 'Partially' %}<span style="color: var(--warning);">⚠ Partially</span>
+                            {% else %}—{% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">Resources Helpful</div>
+                        <div style="font-weight: 500;">
+                            {% if fb.resources_helpful == 'Yes' %}<span style="color: var(--success);">✓ Yes</span>
+                            {% elif fb.resources_helpful == 'No' %}<span style="color: var(--danger);">✗ No</span>
+                            {% elif fb.resources_helpful == 'Somewhat' %}<span style="color: var(--warning);">⚠ Somewhat</span>
+                            {% else %}—{% endif %}
+                        </div>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">Difficulties Faced</div>
+                        <div style="font-weight: 500; background: var(--bg-color); padding: 12px; border-radius: var(--radius-sm);">{{ fb.difficulties or 'None reported.' }}</div>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">Suggestions for Improvement</div>
+                        <blockquote class="feedback-comment" style="margin-top: 0;">"{{ fb.suggestions or fb.message }}"</blockquote> <!-- Fallback to old message text for backward compatibility -->
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if not all_feedback %}
+        <div class="empty-state">
+            <div class="empty-icon">💬</div>
+            <p>No feedback has been submitted yet.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

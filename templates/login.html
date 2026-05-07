@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Sign In - TalentEdge{% endblock %}
+
+{% block nav %}{% endblock %} {# Hide navbar on login page #}
+
+{% block content %}
+<div class="login-page">
+
+    <div class="login-left">
+        <div class="login-brand">
+            <span class="brand-icon-lg">◈</span>
+            <h1 class="brand-title">TalentEdge</h1>
+            <p class="brand-subtitle">Onboarding Management System</p>
+        </div>
+        <div class="login-features">
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <span>Structured onboarding checklists</span>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <span>Centralized resource library</span>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <span>Real-time progress tracking</span>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <span>Employee feedback collection</span>
+            </div>
+        </div>
+        <div class="login-demo-info">
+            <p class="demo-label"></p>
+            <div class="demo-cred">
+                <span class="demo-role hr-tag"></span>
+                <span></span>
+            </div>
+            <div class="demo-cred">
+                <span class="demo-role emp-tag"></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-right">
+        <div class="login-card">
+            <div class="login-card-header">
+                <h2>Welcome back</h2>
+                <p>Sign in to your account</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }} flash-inline">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}" class="login-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="you@talentedge.com" required
+                        autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                    Sign In ->
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
