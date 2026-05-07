@@ -18,7 +18,7 @@ def _mysql_config():
     return {
         "host": os.getenv("MYSQL_HOST", "127.0.0.1"),
         "user": os.getenv("MYSQL_USER", "root"),
-        "password": os.getenv("MYSQL_PASSWORD", "sudha"),
+        "password": os.getenv("MYSQL_PASSWORD", ""),//use your mysql password
         "database": os.getenv("MYSQL_DB", "talentedge"),
         "port": int(os.getenv("MYSQL_PORT", "3306")),
     }
